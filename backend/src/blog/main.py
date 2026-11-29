@@ -7,6 +7,8 @@ from datetime import datetime
 from pathlib import Path
 
 from .db import DB
+from .schemas import PostCreate, PostResponse
+
 from fastapi import Depends, FastAPI, Form, Request, HTTPException
 from fastapi.responses import RedirectResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
@@ -59,12 +61,12 @@ ALLOWED_ATTRS = {
 }
 
 TAG_COLORS = [
-    ("#16a34a", "#ffffff"),  # Зелёный (как на твоей картинке)
-    ("#2563eb", "#ffffff"),  # Синий
-    ("#9333ea", "#ffffff"),  # Фиолетовый
-    ("#d97706", "#ffffff"),  # Оранжевый
-    ("#db2777", "#ffffff"),  # Розовый
-    ("#0d9488", "#ffffff"),  # Бирюзовый
+    ("#16a34a", "#ffffff"),  
+    ("#2563eb", "#ffffff"),  
+    ("#9333ea", "#ffffff"),
+    ("#d97706", "#ffffff"),
+    ("#db2777", "#ffffff"),
+    ("#0d9488", "#ffffff"),
 ]
 
 
@@ -72,7 +74,6 @@ def render_markdown(text: str) -> Markup:
     if not text:
         return Markup("")
 
-    # Нативный синтаксис Obsidian для зачёркивания и выделения маркером
     text = re.sub(r"~~(.*?)~~", r"<s>\1</s>", text)
     text = re.sub(r"==(.*?)==", r"<mark>\1</mark>", text)
 
@@ -97,13 +98,13 @@ def tag_color(tag_name: str) -> str:
 templates.env.filters["tag_color"] = tag_color
 
 
-def get_db():
+def get_db_old():
     with DB(str(DB_PATH)) as db:
         yield db
 
 
 @app.get("/", include_in_schema=False)
-async def home_index(request: Request, db: DB = Depends(get_db)):
+async def home_index(request: Request, db: DB = Depends(get_db_old)):
     post = db.get_posts()
     return templates.TemplateResponse(
         request, "index.html", {"title": "Home", "latest_post": post[:2]}
@@ -115,7 +116,7 @@ async def posts_index(
     request: Request,
     tag: str | None = None,
     q: str | None = None,
-    db: DB = Depends(get_db),
+    db: DB = Depends(get_db_old),
 ):
     posts = db.get_posts()
     tag_counts = dict(
@@ -150,7 +151,7 @@ async def create_post(
     title: str = Form(...),
     content: str = Form(...),
     tags: str = Form(""),
-    db: DB = Depends(get_db),
+    db: DB = Depends(get_db_old),
 ):
     tags_list = [t.strip() for t in tags.split(",") if t.strip()]
     date_str = datetime.now().strftime("%B %d, %Y")
@@ -160,7 +161,7 @@ async def create_post(
 
 
 @app.get("/posts/{post_id}", include_in_schema=False)
-async def post_page(request: Request, post_id: int, db: DB = Depends(get_db)):
+async def post_page(request: Request, post_id: int, db: DB = Depends(get_db_old)):
     posts = db.get_posts()
     post = next((p for p in posts if str(p.get("id")) == str(post_id)), None)
 
@@ -184,7 +185,7 @@ async def edit_post(
     title: str = Form(...),
     content: str = Form(...),
     tags: str = Form(""),
-    db: DB = Depends(get_db),
+    db: DB = Depends(get_db_old),
 ):
     tags_list = [t.strip() for t in tags.split(",") if t.strip()]
     db.update_post(post_id=post_id, title=title, content=content, tags=tags_list)
@@ -192,7 +193,7 @@ async def edit_post(
 
 
 @app.post("/posts/{post_id}/delete", include_in_schema=False)
-async def delete_post(post_id: int, db: DB = Depends(get_db)):
+async def delete_post(post_id: int, db: DB = Depends(get_db_old)):
     db.delete_post(post_id=post_id)
     return RedirectResponse(url="/posts", status_code=303)
 
@@ -208,5 +209,5 @@ async def about_index(request: Request):
 
 
 @app.get("/api/posts")
-async def get_posts(db: DB = Depends(get_db)):
+async def get_posts(db: DB = Depends(get_db_old)):
     return db.get_posts()
