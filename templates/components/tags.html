@@ -1,0 +1,9 @@
+{% if post.tags %}
+<div class="post-tags">
+  {% for tag in post.tags %}
+    <a href="/posts?tag={{ tag.name }}" class="tag-pill" style="--tag-bg: {{ tag.name | tag_color }};">
+      {{ tag.name }}
+    </a>
+  {% endfor %}
+</div>
+{% endif %}

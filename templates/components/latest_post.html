@@ -1,0 +1,79 @@
+<h2>Свежее в блоге</h2>
+
+{% if latest_post %}
+<div class="grid">
+  {% for post in latest_post %}
+  <article
+    style="
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    "
+  >
+    <div>
+      <header style="margin-bottom: 0.75rem">
+        <h3 style="margin-bottom: 0.25rem">
+          <a
+            href="{{ url_for('post_page', post_id=post.id) }}"
+            style="text-decoration: none"
+          >
+            {{ post.title }}
+          </a>
+        </h3>
+        <small style="color: var(--pico-muted-color)"
+          >{{ post.date_posted.strftime('%d.%m.%Y') }}</small
+        >
+      </header>
+
+      <p style="font-size: 0.95rem">
+        {{ (post.content | md | striptags) | truncate(140) }}
+      </p>
+    </div>
+
+    <footer
+      style="
+        padding-top: 0.75rem;
+        margin-top: auto;
+        min-height: 3.5rem;
+        display: flex;
+        align-items: center;
+      "
+    >
+      <div
+        style="
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          width: 100%;
+          gap: 0.5rem;
+        "
+      >
+        <div>{% include "components/tags.html" %}</div>
+        <a
+          href="{{ url_for('post_page', post_id=post.id) }}"
+          aria-label="Открыть статью"
+          title="Открыть статью"
+          class="read-more-icon"
+        >
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <line x1="7" y1="17" x2="17" y2="7"></line>
+            <polyline points="7 7 17 7 17 17"></polyline>
+          </svg>
+        </a>
+      </div>
+    </footer>
+  </article>
+  {% endfor %}
+</div>
+{% else %}
+<p style="color: var(--pico-muted-color)">Пока нет опубликованных статей.</p>
+{% endif %}

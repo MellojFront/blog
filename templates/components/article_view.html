@@ -9,21 +9,20 @@
   <header>
     <div class="post-author-header">
       <img
-        src="{{ post.avatar or '/static/img/default-avatar.jpg' }}"
-        alt="{{ post.author }}"
+        src="{{ post.author.image_path if post.author else '/static/profile_pics/default.jpg' }}"
+        alt="{{ post.author.username if post.author else 'Аноним' }}"
         class="post-avatar"
       />
       <hgroup style="margin-bottom: 0">
         <h1 title="{{ post.title }}">
           <a href="{{ url_for('post_page', post_id=post.id) }}"
-            >{{ post.title }}</a
-          >
+            >{{ post.title }}</a>
         </h1>
         <p>
-          <small
-            >Автор: {{ post.author }} • Опубликовано: {{ post.date_posted
-            }}</small
-          >
+          <small>
+            Автор: {{ post.author.username if post.author else 'Аноним' }} •
+            Опубликовано: {{ post.date_posted.strftime('%d.%m.%Y %H:%M') }}
+          </small>
         </p>
       </hgroup>
     </div>
@@ -31,10 +30,8 @@
 
   <div>{{ post.content | md }}</div>
 
-  {% if post.tag %}
-  <footer>
-    {% include "components/tags.html" %}
-  </footer>
+  {% if post.tags %}
+  <footer>{% include "components/tags.html" %}</footer>
   {% endif %}
 </article>
 {% endfor %}

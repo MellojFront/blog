@@ -12,6 +12,7 @@
   --pico-outline-width: 0;
 }
 
+/* Базовая раскладка страницы */
 body {
   display: flex;
   flex-direction: column;
@@ -26,10 +27,6 @@ body > footer {
   text-align: center;
   padding-block: 1.5rem;
   color: var(--pico-muted-color);
-}
-
-.text-center {
-  text-align: center;
 }
 
 /* Сетка блога и сайдбар */
@@ -61,16 +58,15 @@ body > footer {
   display: flex;
   align-items: center;
   gap: 0.45rem;
-  margin-bottom: 0.1rem;
-  line-height: 0.5;
-  list-style: none;
+  margin-bottom: 0.35rem;
+  line-height: 1.4;
 }
 
 .categories-list li:last-child {
   margin-bottom: 0;
 }
 
-/* Бейджи RSS и тегов */
+/* Бейджи RSS и тегов в сайдбаре */
 .rss-badge {
   display: inline-flex;
   align-items: center;
@@ -81,14 +77,15 @@ body > footer {
   height: 20px;
   border-radius: var(--app-badge-radius);
   text-decoration: none;
+  flex-shrink: 0;
 }
 
 .tag-badge {
   background-color: var(--app-tag-bg);
   color: var(--app-badge-text);
-  padding: 0.4rem 0.45rem;
+  padding: 0.35rem 0.45rem;
   border-radius: var(--app-badge-radius);
-  font-size: 0.6rem;
+  font-size: 0.65rem;
   font-weight: 500;
   line-height: 1;
   text-decoration: none;
@@ -118,6 +115,38 @@ body > footer {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+/* Карточки на главной странице */
+.latest-post-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.latest-post-footer {
+  padding-top: 0.75rem;
+  margin-top: auto;
+  min-height: 3.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.read-more-icon {
+  display: inline-flex;
+  align-items: center;
+  margin-left: auto;
+  padding: 0.35rem;
+  border-radius: 6px;
+  color: var(--pico-muted-color);
+  transition: transform 0.2s ease, color 0.2s ease;
+}
+
+.read-more-icon:hover {
+  color: var(--pico-contrast);
+  transform: translate(2px, -2px);
 }
 
 /* Редактор в стиле Obsidian */
@@ -165,7 +194,7 @@ body > footer {
   align-self: stretch;
 }
 
-/* Область предпросмотра */
+/* Область предпросмотра Markdown */
 .obsidian-editor .editor-preview {
   padding: 0.75rem 1rem;
   min-height: 215px;
@@ -185,7 +214,13 @@ body > footer {
   max-width: var(--app-modal-max-width);
 }
 
-/* tags */
+/* Теги */
+.post-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
 .tag-pill {
   background-color: var(--tag-bg, #16a34a);
   color: #ffffff;
@@ -193,7 +228,7 @@ body > footer {
   align-items: center;
   gap: 0.35rem;
   padding: 0.25rem 0.75rem;
-  border-radius: 9999px; 
+  border-radius: 9999px;
   font-size: 0.8rem;
   font-weight: 500;
   line-height: 1.2;
@@ -205,13 +240,6 @@ body > footer {
   opacity: 0.85;
   text-decoration: none;
 }
-
-.post-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.45rem;
-}
-
 
 /* Поле ввода тегов с капсулами внутри */
 .tags-input-wrapper {
@@ -259,7 +287,7 @@ body > footer {
   opacity: 1;
 }
 
-
+/* Подсказки тегов в форме */
 .tag-suggestions {
   display: flex;
   flex-wrap: wrap;

@@ -8,8 +8,8 @@
 <div class="tag-suggestions">
   <small style="color: var(--pico-muted-color);">Подсказки:</small>
   {% for tag in all_tags %}
-    <button type="button" class="tag-suggestion-btn" onclick="selectSuggestedTag(this, '{{ tag }}')">
-      + {{ tag }}
+    <button type="button" class="tag-suggestion-btn" onclick="selectSuggestedTag(this, '{{ tag.name }}')">
+      + {{ tag.name }}
     </button>
   {% endfor %}
 </div>

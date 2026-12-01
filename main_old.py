@@ -6,8 +6,8 @@ from collections import Counter
 from datetime import datetime
 from pathlib import Path
 
-from .db import DB
-from .schemas import PostCreate, PostResponse
+from db import DB
+from schemas import PostCreate, PostResponse
 
 from fastapi import Depends, FastAPI, Form, Request, HTTPException
 from fastapi.responses import RedirectResponse, HTMLResponse
@@ -120,12 +120,12 @@ async def posts_index(
 ):
     posts = db.get_posts()
     tag_counts = dict(
-        sorted(Counter(t for post in posts for t in post.get("tag", [])).items())
+        sorted(Counter(t for post in posts for t in post.get("tags", [])).items())
     )
 
     filter_posts = posts
     if tag:
-        filter_posts = [p for p in filter_posts if tag in p.get("tag", [])]
+        filter_posts = [p for p in filter_posts if tag in p.get("tags", [])]
     if q:
         q_lower = q.lower()
         filter_posts = [

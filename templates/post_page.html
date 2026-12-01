@@ -7,17 +7,17 @@
   <header>
     <div class="post-author-header">
       <img
-        src="{{ post.avatar or '/static/img/default-avatar.jpg' }}"
-        alt="{{ post.author }}"
+        src="{{ post.author.image_path if post.author else '/static/profile_pics/default.jpg' }}"
+        alt="{{ post.author.username if post.author else 'Аноним' }}"
         class="post-avatar"
       />
       <hgroup style="margin-bottom: 0">
         <h1 title="{{ post.title }}">{{ post.title }}</h1>
         <p>
-          <small
-            >Автор: {{ post.author }} • Опубликовано: {{ post.date_posted
-            }}</small
-          >
+          <small>
+            Автор: {{ post.author.username if post.author else 'Аноним' }} •
+            Опубликовано: {{ post.date_posted.strftime('%d.%m.%Y %H:%M') }}
+          </small>
         </p>
       </hgroup>
     </div>
@@ -26,10 +26,8 @@
   <div>{{ post.content | md }}</div>
 
   <footer>
-    {% if post.tag %}
-    <div style="margin-bottom: 1rem">
-      {% include "components/tags.html" %}
-    </div>
+    {% if post.tags %}
+    <div style="margin-bottom: 1rem">{% include "components/tags.html" %}</div>
     {% endif %}
 
     <div style="display: flex; gap: 0.5rem; justify-content: flex-end">
@@ -49,6 +47,5 @@
     </div>
   </footer>
 </article>
-{% include "components/modal_edit_delete.html" %}
-{% include "components/modal_delete.html" %}
-{% endblock %}
+{% include "components/modal_edit_delete.html" %} {% include
+"components/modal_delete.html" %} {% endblock %}

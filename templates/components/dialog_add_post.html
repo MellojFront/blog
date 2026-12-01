@@ -37,13 +37,10 @@
 
 <script>
   const modal = document.getElementById("create-post-modal");
-
-  // Закрытие при клике на тёмный фон вокруг модалки
   modal.addEventListener("click", (e) => {
     if (e.target === modal) modal.close();
   });
 
-  // Подстановка тега по клику
   function addTag(tag) {
     const input = document.getElementById("tags-input");
     const tags = input.value

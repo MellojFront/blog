@@ -7,14 +7,7 @@
     <li><a href="{{url_for('posts_index')}}" class="contrast">Posts</a></li>
     <li><a href="{{url_for('about_index')}}" class="contrast">About</a></li>
     <li>
-      <button
-        id="theme-toggle"
-        class="outline contrast btn-borderless"
-        aria-label="Сменить тему"
-        style="padding: 0.1rem 0.2rem, "
-      >
-        🌓
-      </button>
+      {% include "components/theme_switcher.html" %}
     </li>
   </ul>
 </nav>

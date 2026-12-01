@@ -14,7 +14,7 @@
       {% set initial_content = post.content %}
       {% include "components/md_editor.html" %}
 
-      {% set initial_tags = post.tag | join(',') if post.tag else '' %}
+      {% set initial_tags = post.tags | map(attribute='name') | join(',') if post.tags else '' %}
       {% include "components/tags_input.html" %}
 
       <footer>
