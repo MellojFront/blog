@@ -1,6 +1,7 @@
 from collections import Counter
 import re
 from typing import Annotated
+from uuid import UUID, uuid4
 
 import bleach
 from fastapi import Depends, FastAPI, Form, HTTPException, Request, status
@@ -12,8 +13,10 @@ from markupsafe import Markup
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
-from database import Base, engine, get_db
 import models
+from utils import get_current_user_mock
+from database import Base, engine, get_db
+from schemas import PostCreate, PostResponse, UserCreate, UserResponse
 
 Base.metadata.create_all(bind=engine)
 
@@ -93,7 +96,7 @@ templates.env.filters["md"] = render_markdown
 templates.env.filters["tag_color"] = tag_color
 
 
-# Вспомогательная функция для получения или создания тегов в БД
+# получение или создание тегов бд
 def get_or_create_tags(db: Session, tags_str: str) -> list[models.Tag]:
     tag_names = list({t.strip() for t in tags_str.split(",") if t.strip()})
     if not tag_names:
@@ -115,9 +118,10 @@ def get_or_create_tags(db: Session, tags_str: str) -> list[models.Tag]:
     return result_tags
 
 
-# 1. Главная страница (только последние 2 поста)
-@app.get("/", include_in_schema=False)
-def home_index(request: Request, db: Annotated[Session, Depends(get_db)]):
+
+# 1. Главная страница (последние 2 поста)
+@app.get("/", include_in_schema=False, name="home")
+def home(request: Request, db: Annotated[Session, Depends(get_db)]):
     posts = db.scalars(
         select(models.Post)
         .options(selectinload(models.Post.tags))
@@ -198,18 +202,17 @@ def post_page(request: Request, post_id: int, db: Annotated[Session, Depends(get
     )
 
 
-# 4. Создание поста
-@app.post("/posts", include_in_schema=False)
+# Создание поста
+@app.post("/posts", include_in_schema=True)
 def create_post(
     db: Annotated[Session, Depends(get_db)],
-    title: str = Form(...),
-    content: str = Form(...),
-    tags: str = Form(""),
-    user_id: int = Form(1),
+    title: Annotated[str, Form()],
+    content: Annotated[str, Form(...)],
+    tags: Annotated[str, Form()],
+    user_id: Annotated[UUID, Depends(get_current_user_mock)],
 ):
     tags_objs = get_or_create_tags(db, tags)
 
-    # ВНИМАНИЕ: проверьте поля вашей модели Post (возможно, нужен user_id=1 вместо author)
     new_post = models.Post(
         title=title,
         content=content,
