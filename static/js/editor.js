@@ -48,7 +48,7 @@ async function toggleObsidianPreview(btn) {
     } else {
         const formData = new FormData();
         formData.append("content", textarea.value || "*Пусто...*");
-        const res = await fetch("/api/preview", {
+        const res = await fetch("/preview", {
             method: "POST",
             body: formData,
         });
