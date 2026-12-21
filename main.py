@@ -1,24 +1,41 @@
 from fastapi import FastAPI
-
-from routers.web import web, posts, favicon
-
 from fastapi.staticfiles import StaticFiles
 
-
+from routers.web import web, posts
+from routers.public import get_post, get_all_tags
 from database import Base, engine
-
+from config import settings
 
 Base.metadata.create_all(bind=engine)
 
 app = FastAPI(
-    title="API личный блог",
+    title="Внутренняя документация API-блог",
     version="1.0.0",
-    description="API для управления постами, тегами и пользователями",
+    docs_url="/docs" if settings.dev else None,
+    redoc_url="/redoc" if settings.dev else None,
+    openapi_url="/openapi.json" if settings.dev else None,
 )
 
-app.include_router(favicon.router)
+public_app = FastAPI(
+    title="Открытая документация Blog/basta",
+    description="test",
+    summary="test",
+    version="1.0.0",
+    docs_url="/docs",
+    redoc_url="/redoc",
+    openapi_url="/openapi.json",
+)
+
+# Internal API-router
 app.include_router(web.router)
 app.include_router(posts.router)
+
+# EXternal API-router
+public_app.include_router(get_post.router)
+public_app.include_router(get_all_tags.router)
+
+# Connect External API to app
+app.mount(settings.public_api_prefix, public_app)
 
 
 app.mount("/static", StaticFiles(directory="static"), name="static")

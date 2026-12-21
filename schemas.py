@@ -43,5 +43,5 @@ class PostResponse(PostBase):
     id: int
     user_id: UUID | None
     date_posted: datetime
-    author: UserResponse
+    author: UserResponse | None = None
     tags: list[TagResponse] = []

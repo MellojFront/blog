@@ -1,3 +1,19 @@
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    environment: str = "dev"
+    public_api_prefix: str = "/api/v1/public"
+
+    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8")
+
+    @property
+    def dev(self) -> bool:
+        return self.environment.lower() == "dev"
+
+
+settings = Settings()
+
 ALLOWED_TAGS = [
     "p",
     "br",

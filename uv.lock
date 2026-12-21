@@ -67,6 +67,7 @@ dependencies = [
     { name = "bleach" },
     { name = "fastapi", extra = ["standard"] },
     { name = "markdown" },
+    { name = "pydantic-settings" },
     { name = "sqlalchemy" },
 ]
 
@@ -75,6 +76,7 @@ requires-dist = [
     { name = "bleach", specifier = ">=6.4.0" },
     { name = "fastapi", extras = ["standard"], specifier = ">=0.115.0" },
     { name = "markdown", specifier = ">=3.11.4" },
+    { name = "pydantic-settings", specifier = ">=2.16.3" },
     { name = "sqlalchemy", specifier = ">=2.1.9" },
 ]
 
