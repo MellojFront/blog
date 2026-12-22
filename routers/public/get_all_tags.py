@@ -10,7 +10,7 @@ router = APIRouter(prefix="/tags", tags=["Tags"])
 @router.get(
         "/",
         response_model=list[TagResponse],
-        summary="Получить все используемые теги"
+        summary="Get all tags"
         )
-def post(db: Session = Depends(get_db)):
+def get_all_tags(db: Session = Depends(get_db)):
     return db.query(Tag).order_by(Tag.name).all()

@@ -13,11 +13,11 @@ class TagResponse(BaseModel):
 
 class UserBase(BaseModel):
     username: str = Field(min_length=1, max_length=12)
-    email: EmailStr = Field(max_length=60)
+    email: EmailStr = Field(max_length=50)
 
 
 class UserCreate(UserBase):
-    pass
+    password: str = Field(min_length=8)
 
 
 class UserResponse(UserBase):
@@ -28,13 +28,37 @@ class UserResponse(UserBase):
     image_path: str
 
 
+class PublicUserResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    username: str
+    image_file: str | None
+    image_path: str
+
+
+class TokenResponse(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
+
+
+class PublicPostResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    title: str
+    content: str
+    date_posted: datetime
+    author: PublicUserResponse | None
+    tags: list[TagResponse]
+
+
 class PostBase(BaseModel):
     title: str = Field(min_length=1, max_length=100)
     content: str = Field(min_length=1)
 
 
 class PostCreate(PostBase):
-    user_id: UUID | None
+    pass
 
 
 class PostResponse(PostBase):

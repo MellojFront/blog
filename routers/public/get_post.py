@@ -3,23 +3,23 @@ from sqlalchemy.orm import Session, joinedload, selectinload
 
 from database import get_db
 from models import Post
-from schemas import PostResponse
+from schemas import PublicPostResponse
 
-router = APIRouter(prefix="/posts", tags=["Posts"]) # Нужно убирать иначе не увижу документацию - include_in_schema=False
+router = APIRouter(prefix="/posts", tags=["Posts"])
 
-@router.get("/health")
-def health():
+
+@router.get("/health", description="Проверить API")
+def get_health():
     return {"msg": "ok!"}
 
 
 @router.get(
-        "/{post_id}",
-        response_model=PostResponse,
-        summary="Получить статью по ID"
-        )
-def post(post_id: int, db: Session = Depends(get_db)):
+    "/{post_id}", response_model=PublicPostResponse, summary="Получить статью по ID"
+)
+def get_post_by_id(post_id: int, db: Session = Depends(get_db)):
     post = (
-        db.query(Post).options(
+        db.query(Post)
+        .options(
             joinedload(Post.author),
             selectinload(Post.tags),
         )

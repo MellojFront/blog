@@ -2,7 +2,7 @@ from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 
 from routers.web import web, posts
-from routers.public import get_post, get_all_tags
+from routers.public import get_all_tags, get_post, get_user
 from database import Base, engine
 from config import settings
 
@@ -18,8 +18,6 @@ app = FastAPI(
 
 public_app = FastAPI(
     title="Открытая документация Blog/basta",
-    description="test",
-    summary="test",
     version="1.0.0",
     docs_url="/docs",
     redoc_url="/redoc",
@@ -33,6 +31,8 @@ app.include_router(posts.router)
 # EXternal API-router
 public_app.include_router(get_post.router)
 public_app.include_router(get_all_tags.router)
+public_app.include_router(get_user.router)
+
 
 # Connect External API to app
 app.mount(settings.public_api_prefix, public_app)
