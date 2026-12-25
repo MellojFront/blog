@@ -4,7 +4,9 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 class Settings(BaseSettings):
     environment: str = "dev"
     public_api_prefix: str = "/api/v1/public"
-
+    secret_key: str 
+    algorithm: str = "HS256"
+    access_token_expire_minutes: int = 30
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8")
 
     @property
@@ -12,7 +14,7 @@ class Settings(BaseSettings):
         return self.environment.lower() == "dev"
 
 
-settings = Settings()
+settings = Settings() # type: ignore[call-arg]
 
 ALLOWED_TAGS = [
     "p",
@@ -56,5 +58,8 @@ TAG_COLORS = [
     ("#9333ea", "#ffffff"),
     ("#d97706", "#ffffff"),
     ("#db2777", "#ffffff"),
-    ("#0d9488", "#ffffff"),
+    ("#940d35", "#ffffff"),
+    ("#94690d", "#ffffff"),
+    ("#410d94", "#ffffff"),
+    ("#0d7994", "#ffffff"),
 ]

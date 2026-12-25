@@ -1,18 +1,14 @@
-import models
-
-from uuid import UUID
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Form, HTTPException, status
-from fastapi.responses import RedirectResponse
-from sqlalchemy.orm import Session, selectinload
+from fastapi.responses import HTMLResponse, RedirectResponse
 from sqlalchemy import select
-from fastapi.responses import HTMLResponse
+from sqlalchemy.orm import Session, selectinload
 
-from services.tags import get_or_create_tags
-from utils import get_current_user_mock
+import models
 from database import get_db
-from config import ALLOWED_ATTRS, ALLOWED_TAGS, TAG_COLORS
+from services.auth import get_current_user
+from services.tags import get_or_create_tags
 from templating import tmpl_engine
 from utils import render_markdown
 
@@ -27,14 +23,14 @@ def create_post(
     title: Annotated[str, Form()],
     content: Annotated[str, Form(...)],
     tags: Annotated[str, Form()],
-    user_id: Annotated[UUID, Depends(get_current_user_mock)],
+    current_user: Annotated[models.User, Depends(get_current_user)],
 ):
     tags_objs = get_or_create_tags(db, tags)
 
     new_post = models.Post(
         title=title,
         content=content,
-        user_id=user_id,
+        user_id=current_user.id,
         tags=tags_objs,
     )
     db.add(new_post)
@@ -47,6 +43,7 @@ def create_post(
 def edit_post(
     post_id: int,
     db: Annotated[Session, Depends(get_db)],
+    current_user: Annotated[models.User, Depends(get_current_user)],
     title: str = Form(...),
     content: str = Form(...),
     tags: str = Form(""),
@@ -57,9 +54,15 @@ def edit_post(
         .where(models.Post.id == post_id)
     ).first()
 
-    if not post:
+    if post is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail="Post not Found"
+        )
+
+    if post.user_id != current_user.id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Not enough permissions",
         )
 
     post.title = title
@@ -72,11 +75,25 @@ def edit_post(
 
 # Удаление поста
 @router.post("/posts/{post_id}/delete")
-def delete_post(post_id: int, db: Annotated[Session, Depends(get_db)]):
+def delete_post(
+    post_id: int,
+    db: Annotated[Session, Depends(get_db)],
+    current_user: Annotated[models.User, Depends(get_current_user)],
+):
     post = db.scalars(select(models.Post).where(models.Post.id == post_id)).first()
-    if post:
-        db.delete(post)
-        db.commit()
+    if post is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Post not Found"
+        )
+
+    if post.user_id != current_user.id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Not enough permissions",
+        )
+
+    db.delete(post)
+    db.commit()
     return RedirectResponse(url="/posts", status_code=303)
 
 

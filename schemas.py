@@ -17,13 +17,13 @@ class UserBase(BaseModel):
 
 
 class UserCreate(UserBase):
-    password: str = Field(min_length=8)
+    password: str = Field(min_length=8, max_length=128)
 
 
 class UserResponse(UserBase):
     model_config = ConfigDict(from_attributes=True)
 
-    id: UUID | None
+    id: UUID
     image_file: str | None
     image_path: str
 
@@ -60,6 +60,10 @@ class PostBase(BaseModel):
 class PostCreate(PostBase):
     pass
 
+class PostUpdate(BaseModel):
+    title: str | None = Field(default=None, min_length=1, max_length=100)
+    content: str | None = Field(default=None, min_length=1)
+
 
 class PostResponse(PostBase):
     model_config = ConfigDict(from_attributes=True)
@@ -67,5 +71,5 @@ class PostResponse(PostBase):
     id: int
     user_id: UUID | None
     date_posted: datetime
-    author: UserResponse | None = None
+    author: PublicUserResponse | None
     tags: list[TagResponse] = []
