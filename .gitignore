@@ -30,3 +30,6 @@ dist/
 .DS_Store
 Thumbs.db
 docs/
+
+# css
+static/css/pico.zinc.css
