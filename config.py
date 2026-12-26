@@ -7,7 +7,10 @@ class Settings(BaseSettings):
     secret_key: str 
     algorithm: str = "HS256"
     access_token_expire_minutes: int = 30
+    refresh_token_expire_days: int = 7
+    cors_origins: list[str] = ["http://127.0.0.1:8000", "http://localhost:8000"]
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8")
+
 
     @property
     def dev(self) -> bool:
@@ -15,6 +18,7 @@ class Settings(BaseSettings):
 
 
 settings = Settings() # type: ignore[call-arg]
+
 
 ALLOWED_TAGS = [
     "p",

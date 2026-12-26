@@ -89,14 +89,18 @@ uv run uvicorn main:app --reload
 - [x] Защищённый эндпоинт профиля `GET /api/v1/public/users/me` через зависимость `get_current_user` (временная заглушка из `utils.py` удалена)
 - [x] Разделение публичных и приватных Pydantic-схем: из публичных ответов исключены `user_id`, `email`, пароль и `hashed_password`
 - [x] Проверка прав владельца (`post.user_id != current_user.id` → `403 Forbidden`) при редактировании и удалении постов в `routers/web/posts.py`
+- [x] Добавить чтение access-токена из `HttpOnly`-cookie для прямой отправки HTML-форм из браузера
+- [x] Реализовать refresh-токены с ротацией и выходом из сессии
+- [x] Настроить rate limiting на `/api/v1/public/auth/login` и `/api/v1/public/auth/register`
+- [x] Настроить production-поведение документации для `public_app` и `CORSMiddleware`
+
 
 ## Планы и будущие доработки
 
+### Фронтенд
+- [] Добавить страницу авторизации
+
 ### Безопасность и авторизация
-- [ ] Добавить чтение access-токена из `HttpOnly`-cookie для прямой отправки HTML-форм из браузера
-- [ ] Реализовать refresh-токены с ротацией и выходом из сессии
-- [ ] Настроить rate limiting на `/api/v1/public/auth/login` и `/api/v1/public/auth/register`
-- [ ] Настроить production-поведение документации для `public_app` и `CORSMiddleware`
 
 ### Функционал и тесты
 - [ ] **Прикрепление изображений к постам:** загрузка картинок через форму (`UploadFile`), сохранение в `static/uploads/` и вставка в текст статьи или обложку поста

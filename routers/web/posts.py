@@ -22,8 +22,8 @@ def create_post(
     db: Annotated[Session, Depends(get_db)],
     title: Annotated[str, Form()],
     content: Annotated[str, Form(...)],
-    tags: Annotated[str, Form()],
     current_user: Annotated[models.User, Depends(get_current_user)],
+    tags: Annotated[str, Form()] = "",
 ):
     tags_objs = get_or_create_tags(db, tags)
 
